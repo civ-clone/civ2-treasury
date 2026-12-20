@@ -36,7 +36,11 @@ describe('city-improvement:sell', (): void => {
         ruleRegistry
       ),
       improvement = (Type: typeof CityImprovement): CityImprovement =>
-        instanceOf(Type, { city: () => city, _destroyed: false });
+        instanceOf(Type, {
+          city: () => city,
+          _destroyed: false,
+          _ruleRegistry: ruleRegistry,
+        });
 
     ruleRegistry.register(
       ...sell(ruleRegistry, turn, pendingEffects),
