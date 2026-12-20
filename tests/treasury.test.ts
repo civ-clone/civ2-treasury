@@ -16,6 +16,8 @@ import added from '../Rules/Player/added';
 import { expect } from 'chai';
 import { instanceOf } from './lib';
 import processYield from '../Rules/City/process-yield';
+import CityRegistry from '@civ-clone/core-city/CityRegistry';
+import treasuryIncome from '../Rules/Treasury/income';
 
 class Temple extends CityImprovement {}
 
@@ -59,6 +61,31 @@ describe('player:added and city:process-yield', (): void => {
     ruleRegistry.process(ProcessYield, yields[0], city, yields);
 
     expect(treasury.value()).equal(7);
+  });
+
+  it('counts what it gains each turn as it then collects it, income and upkeep apart', (): void => {
+    const { city, ruleRegistry, treasury } = setUp(),
+      yields: Yield[] = [
+        new Gold(7),
+        new CityImprovementMaintenanceGold(2),
+        new Gold(3),
+      ],
+      cityRegistry = instanceOf(CityRegistry, {
+        getByPlayer: () => [instanceOf(City, { yields: () => yields })],
+      });
+
+    ruleRegistry.register(...treasuryIncome(cityRegistry));
+
+    expect(treasury.income()).eql([
+      { source: 'income', value: 10 },
+      { source: 'upkeep', value: -2 },
+    ]);
+
+    const forecast = treasury.perTurn();
+
+    ruleRegistry.process(ProcessYield, yields[0], city, yields);
+
+    expect(treasury.value()).equal(forecast);
   });
 
   it("sells an improvement whose upkeep the treasury can't pay, for its cost in shields", (): void => {

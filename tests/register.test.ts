@@ -10,7 +10,7 @@ describe('register', (): void => {
 
     const ids = game.rules.entries().map((rule) => rule.id());
 
-    expect(ids).length(10);
+    expect(ids).length(11);
     ids.forEach((id) => expect(id).match(/^civ2-treasury:/));
     expect(new Set(ids).size).equal(ids.length);
   });

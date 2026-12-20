@@ -5,6 +5,7 @@ import citySpend from './Rules/City/spend';
 import playerAction from './Rules/Player/action';
 import playerAdded from './Rules/Player/added';
 import processYields from './Rules/City/process-yield';
+import treasuryIncome from './Rules/Treasury/income';
 import treasuryUpdated from './Rules/Player/treasury-updated';
 
 export const register = (game: Game): void =>
@@ -20,6 +21,7 @@ export const register = (game: Game): void =>
       game.cityImprovements,
       game.engine
     ),
+    ...treasuryIncome(game.cities),
     ...treasuryUpdated(game.engine)
   );
 
